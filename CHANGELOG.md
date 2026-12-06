@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/privacy-web-library`, newest first.
 
+## 0.5.0
+
+The privacy policy's account section lists the language an Account's emails are written in (English unless another is chosen) among what it holds, and Account Settings for changing it (account-web-library 0.8).
+
 ## 0.4.0
 
 The account model of account-web-library 0.7: Punishments (a Ban, Banimento in Portuguese) replace Penalties (punishments replaces penalties); Accesses made by signing in don't expire unless Delete this Access after 30 days is checked, each valid in one Application (signInDays removed); deletion after inactivityYears unused with warnings inactivityWarningMonths before that can be turned off; upload checks in code; the daily cleanup of files with no record and inactive Accounts; encrypted backups in a storage place of their own.

@@ -158,6 +158,10 @@ describe("an account system", () => {
     expect(english).toContain("the Applications it defines");
     expect(english).toContain("its Notifications, until you delete them");
     expect(english).toContain("the Communications you turned off");
+    expect(english).toContain("the language its emails are written in (English unless you choose another)");
+    expect(text("pt")).toContain("o idioma em que lhe escrevemos (inglês, se não escolher outro)");
+    expect(english).toContain("correct its Name, Identifier, Emails and language");
+    expect(text("pt")).toContain("corrigir o Nome, o Identificador, os Emails e o idioma");
     expect(english).toContain("the day it was last used");
     expect(english).toContain("its Avatar, the file exactly as you uploaded it");
     expect(english).toContain("Article 6(1)(b) GDPR");
