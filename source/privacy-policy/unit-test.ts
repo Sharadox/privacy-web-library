@@ -156,8 +156,11 @@ describe("an account system", () => {
     expect(english).toContain("its Accesses (each with its creation and expiration dates, and only a one-way code");
     expect(english).toContain("the Authorization Groups it belongs to");
     expect(english).toContain("the Applications it defines");
-    expect(english).toContain("its Notifications, until you delete them");
-    expect(english).toContain("the Communications you turned off");
+    expect(english).toContain("its Communications in each Application, until you delete them");
+    expect(english).toContain("the Communications you turned off, in each Application and for each Email");
+    expect(english).toContain("the Applications it uses (its Application Accounts)");
+    expect(english).toContain("delete an Application Account");
+    expect(english).not.toContain("Notification");
     expect(english).toContain("the language its emails are written in (English unless you choose another)");
     expect(text("pt")).toContain("o idioma em que lhe escrevemos (inglês, se não escolher outro)");
     expect(english).toContain("correct its Name, Identifier, Emails and language");
