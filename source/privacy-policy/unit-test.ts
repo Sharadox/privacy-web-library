@@ -133,7 +133,14 @@ test("sends rights requests to the phone when there is no email", () => {
 });
 
 describe("an account system", () => {
-  const accounts = { ...full, accounts: { signInDays: 90, cookieDays: 400, backupDays: 35, penalties: true } };
+  const system = {
+    cookieDays: 400,
+    backupDays: 35,
+    inactivityYears: 2,
+    inactivityWarningMonths: [6, 3, 1],
+    punishments: true,
+  };
+  const accounts = { ...full, accounts: system };
   const text = (locale: "en" | "pt", options: PrivacyOptions = accounts) =>
     privacyPolicy(options, locale)
       .sections.flatMap(({ paragraphs, items = [] }) => [...paragraphs, ...items])
@@ -151,6 +158,7 @@ describe("an account system", () => {
     expect(english).toContain("the Applications it defines");
     expect(english).toContain("its Notifications, until you delete them");
     expect(english).toContain("the Communications you turned off");
+    expect(english).toContain("the day it was last used");
     expect(english).toContain("its Avatar, the file exactly as you uploaded it");
     expect(english).toContain("Article 6(1)(b) GDPR");
   });
@@ -162,7 +170,17 @@ describe("an account system", () => {
     );
     expect(english).toContain("deleted once used, or once they expire after 10 minutes");
     expect(english).not.toContain("two-step verification");
-    expect(english).not.toContain("inactivity");
+  });
+
+  test("says every upload is checked in code before it is stored, with no outside scanner", () => {
+    const english = text("en");
+    expect(english).toContain(
+      "Every file you upload (the Avatar) is checked by the site's own code before it is stored",
+    );
+    expect(english).toContain("decoded in full");
+    expect(english).toContain("SVG images with scripts");
+    expect(english).toContain("nothing is sent to an outside scanner");
+    expect(text("pt")).toContain("Cada ficheiro que envia (o Avatar) é verificado pelo próprio código do site");
   });
 
   test("says how an Email typed to sign in is kept, and how attempts are limited", () => {
@@ -171,31 +189,59 @@ describe("an account system", () => {
     expect(english).toContain("one-way codes (HMAC) of IP addresses");
   });
 
-  test("explains the cookie that keeps the accounts signed in on the browser", () => {
+  test("explains the cookie and Accesses that never expire unless the person chooses 30 days", () => {
     const english = text("en");
     expect(english).toContain("up to five Accounts");
     expect(english).toContain("for at most 400 days");
-    expect(english).toContain("signing in lasts 90 days");
-    expect(text("pt")).toContain("durante 400 dias, no máximo");
+    expect(english).toContain("An Access made by signing in doesn't expire");
+    expect(english).toContain('"Delete this Access after 30 days"');
+    expect(english).toContain("each Access is valid in one Application only");
+    expect(english).not.toContain("signing in lasts");
+    const portuguese = text("pt");
+    expect(portuguese).toContain("durante 400 dias, no máximo");
+    expect(portuguese).toContain("«Eliminar este Acesso após 30 dias»");
   });
 
-  test("says what Applications and Penalties keep after an account is deleted", () => {
+  test("says what Applications and Punishments keep after an account is deleted", () => {
     const english = text("en");
     expect(english).toContain("Sign In with");
-    expect(english).toContain("Penalties are attached to the Identifier and the Emails, not to the Account");
+    expect(english).toContain("the Punishment Reviews sent to it");
+    expect(english).toContain("Punishments are attached to the Identifier and the Emails, not to the Account");
+    expect(english).toContain("a Ban");
     expect(english).toContain("preventing abuse");
-    expect(english).toContain("the daily cleanup deletes them when the Penalty ends");
-    const withoutPenalties = text("en", { ...accounts, accounts: { ...accounts.accounts, penalties: false } });
-    expect(withoutPenalties).not.toContain("Penalt");
-    expect(text("pt", { ...accounts, accounts: { ...accounts.accounts, penalties: false } })).not.toContain("Penaliza");
+    expect(english).toContain("the daily cleanup deletes them when the Punishment ends");
+    expect(english).not.toContain("Penalt");
+    const portuguese = text("pt");
+    expect(portuguese).toContain("As Punições ficam ligadas ao Identificador e aos Emails, e não à Conta");
+    expect(portuguese).toContain("Banimento");
+    expect(portuguese).toContain("Revisões de Punição");
+    expect(portuguese).not.toMatch(/Penaliza|Suspens/);
+    const without = { ...accounts, accounts: { ...system, punishments: false } };
+    expect(text("en", without)).not.toContain("Punishment");
+    expect(text("pt", without)).not.toContain("Puni");
   });
 
-  test("says how long account data is kept, with no inactivity deletion", () => {
+  test("says an inactive account is deleted after warnings that can be turned off", () => {
     const english = text("en");
-    expect(english).toContain("An Account is kept until you delete it.");
+    expect(english).toContain("An Account no one has used for 2 years is deleted");
+    expect(english).toContain("6, 3 and 1 months before");
+    expect(english).toContain("signing in or using one of its Accesses");
+    expect(english).toContain("turn these warnings off");
+    expect(english).toContain("one-click unsubscribe");
+    const portuguese = text("pt");
+    expect(portuguese).toContain("Uma Conta que ninguém use durante 2 anos é eliminada");
+    expect(portuguese).toContain("6, 3 e 1 meses antes");
+  });
+
+  test("says how long account data is kept, with the daily cleanup and the backups", () => {
+    const english = text("en");
+    expect(english).toContain("An Account is kept until you delete it");
     expect(english).toContain("Deleting it deletes everything in it at once");
     expect(english).toContain("A daily cleanup deletes");
-    expect(english).toContain("backups, which are kept for 35 days");
+    expect(english).toContain("ended Punishments");
+    expect(english).toContain("files with no record");
+    expect(english).toContain("inactive Accounts");
+    expect(english).toContain("backups, which are kept for 35 days, encrypted, in a storage place of their own");
     expect(english).toContain("Download Your Data");
     expect(english).toContain("Account Settings");
   });
@@ -207,21 +253,25 @@ describe("an account system", () => {
     );
     expect(portuguese).toContain("Não guardamos a data de nascimento");
     expect(portuguese).toContain("até cinco Contas");
-    expect(portuguese).toContain("As Penalizações ficam ligadas ao Identificador e aos Emails, e não à Conta");
-    expect(portuguese).toContain("Uma Conta é guardada até a eliminar.");
+    expect(portuguese).toContain("Uma Conta é guardada até a eliminar");
     expect(portuguese).toContain("cópias de segurança, que são guardadas durante 35 dias");
     expect(portuguese).toContain("Transferir os Seus Dados");
     expect(portuguese).toContain("Definições da Conta");
-    expect(portuguese).not.toContain("inatividade");
   });
 
-  test("a day of access and a day of backups are said in the singular", () => {
-    const options = { ...full, accounts: { signInDays: 1, cookieDays: 1, backupDays: 1, penalties: false } };
+  test("one of anything is said in the singular", () => {
+    const options = {
+      ...full,
+      accounts: { cookieDays: 1, backupDays: 1, inactivityYears: 1, inactivityWarningMonths: [1], punishments: false },
+    };
     expect(text("en", options)).toContain("for at most 1 day");
-    expect(text("en", options)).toContain("signing in lasts 1 day");
     expect(text("en", options)).toContain("kept for 1 day");
+    expect(text("en", options)).toContain("used for 1 year is deleted");
+    expect(text("en", options)).toContain("1 month before");
     expect(text("pt", options)).toContain("durante 1 dia, no máximo");
     expect(text("pt", options)).toContain("guardadas durante 1 dia");
+    expect(text("pt", options)).toContain("durante 1 ano é eliminada");
+    expect(text("pt", options)).toContain("1 mês antes");
   });
 });
 
