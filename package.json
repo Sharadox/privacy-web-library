@@ -1,6 +1,6 @@
 {
   "name": "@sharadox/privacy-web-library",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "GDPR privacy policies for websites, in English and Portuguese, written from what each site really collects.",
   "private": false,
   "license": "SEE LICENSE IN LICENSE.md",
@@ -63,6 +63,7 @@
     "*.{json,md,yml,yaml,scss}": "prettier --write"
   },
   "dependencies": {
+    "@sharadox/internationalization-web-library": "0.5.0-development.54",
     "@sharadox/web-library": "^0.11.1"
   },
   "devDependencies": {
