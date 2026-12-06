@@ -59,7 +59,7 @@ export interface PrivacyOptions {
   authority?: { name: string; url: string };
 }
 
-/** An account system on the Sharadox account model (`@sharadox/account-web-library` 0.7). */
+/** An account system on the Sharadox account model (`@sharadox/account-web-library` 0.9). */
 export interface AccountSystem {
   /** How long the browser keeps the cookie holding the signed-in Accounts, in days at most: 400. */
   cookieDays: number;

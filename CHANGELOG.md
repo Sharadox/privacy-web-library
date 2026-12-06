@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/privacy-web-library`, newest first.
 
+## 0.6.0
+
+Account texts for account model 0.9: Communications per Application and per Email, only Authentication Codes required, Application Accounts
+
 ## 0.5.1
 
 The policy's date takes its region from internationalization-web-library's regionalTag (`pt-PT`, `en-US`).
