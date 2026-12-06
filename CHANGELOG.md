@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/privacy-web-library`, newest first.
 
+## 0.5.1
+
+The policy's date takes its region from internationalization-web-library's regionalTag (`pt-PT`, `en-US`).
+
 ## 0.5.0
 
 The privacy policy's account section lists the language an Account's emails are written in (English unless another is chosen) among what it holds, and Account Settings for changing it (account-web-library 0.8).

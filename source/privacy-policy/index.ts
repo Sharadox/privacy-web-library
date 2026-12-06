@@ -1,3 +1,4 @@
+import { regionalTag } from "@sharadox/internationalization-web-library/language-tag";
 import type {
   PolicySection,
   PrivacyLocale,
@@ -7,7 +8,6 @@ import type {
 } from "@sharadox/privacy-web-library/privacy-policy/type";
 
 const CNPD = { name: "Comissão Nacional de Proteção de Dados (CNPD)", url: "https://www.cnpd.pt" };
-const LANGUAGE_TAGS: Record<PrivacyLocale, string> = { en: "en-US", pt: "pt-PT" };
 
 /** A number of days as people write it: "1 day", "35 days" / "1 dia", "35 dias". */
 const days = (count: number, locale: PrivacyLocale) =>
@@ -38,7 +38,7 @@ export function privacyPolicy(options: PrivacyOptions, locale: PrivacyLocale): P
   const en = locale === "en";
   const legalName = controller.legalName ?? controller.name;
   const retentionMonths = contactForm?.retentionMonths ?? 24;
-  const date = new Date(`${options.updated}T12:00:00Z`).toLocaleDateString(LANGUAGE_TAGS[locale], {
+  const date = new Date(`${options.updated}T12:00:00Z`).toLocaleDateString(regionalTag(locale), {
     day: "numeric",
     month: "long",
     year: "numeric",
