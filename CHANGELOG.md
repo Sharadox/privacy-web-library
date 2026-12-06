@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/privacy-web-library`, newest first.
 
+## 0.4.0
+
+The account model of account-web-library 0.7: Punishments (a Ban, Banimento in Portuguese) replace Penalties (punishments replaces penalties); Accesses made by signing in don't expire unless Delete this Access after 30 days is checked, each valid in one Application (signInDays removed); deletion after inactivityYears unused with warnings inactivityWarningMonths before that can be turned off; upload checks in code; the daily cleanup of files with no record and inactive Accounts; encrypted backups in a storage place of their own.
+
 ## 0.3.0
 
 The account system follows the new account model: what an Account holds (Name, Identifier, Emails, Authentication Methods and which are Required, Authenticator Application secrets encrypted, Accesses with only a hash of each token, Authorization Groups, Applications, Notifications, disabled Communications, the Avatar as uploaded) and never keeps (birthday, activity, devices, recovery codes), the cookie that keeps up to five Accounts signed in, Sign In with an Application, Penalties that hold the Identifier and Emails after deletion, the daily cleanup and no inactivity deletion. `accounts` is now `{ signInDays, cookieDays, backupDays, penalties }` (breaking). New `botCheck` for forms checked for bots. Transfers to the United States name their safeguards and offer a copy.
