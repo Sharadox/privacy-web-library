@@ -133,39 +133,112 @@ test("sends rights requests to the phone when there is no email", () => {
 });
 
 describe("an account system", () => {
-  const accounts = { ...full, accounts: { inactivityYears: 2, backupDays: 35, banLedger: true } };
-  const text = (locale: "en" | "pt") =>
-    privacyPolicy(accounts, locale)
+  const accounts = { ...full, accounts: { signInDays: 90, cookieDays: 400, backupDays: 35, penalties: true } };
+  const text = (locale: "en" | "pt", options: PrivacyOptions = accounts) =>
+    privacyPolicy(options, locale)
       .sections.flatMap(({ paragraphs, items = [] }) => [...paragraphs, ...items])
       .join("\n");
 
-  test("says what an account holds, why, for how long, and how to download or delete it", () => {
+  test("says what an account holds, and why", () => {
     const english = text("en");
-    expect(english).toContain("When you create an account, we keep its name, its identifier, the emails you add");
+    expect(english).toContain(
+      "When you create an Account, we keep its Name, its Identifier, its Emails, its Authentication Methods",
+    );
+    expect(english).toContain("the secret of each Authenticator Application (encrypted)");
+    expect(english).toContain("which methods are Required");
+    expect(english).toContain("its Accesses (each with its creation and expiration dates, and only a one-way code");
+    expect(english).toContain("the Authorization Groups it belongs to");
+    expect(english).toContain("the Applications it defines");
+    expect(english).toContain("its Notifications, until you delete them");
+    expect(english).toContain("the Communications you turned off");
+    expect(english).toContain("its Avatar, the file exactly as you uploaded it");
     expect(english).toContain("Article 6(1)(b) GDPR");
-    expect(english).toContain("after 2 years without anyone signing in");
-    expect(english).toContain("warning you by email before");
-    expect(english).toContain("backups, which are kept for 35 days");
-    expect(english).toContain("Account settings");
-    expect(english).toContain("only a one-way code (HMAC) of the emails of a deleted account that was banned");
   });
 
-  test("in Portuguese, and without the ban ledger when there is none", () => {
-    expect(text("pt")).toContain("Quando cria uma conta, guardamos o nome, o identificador, os emails que adicionar");
-    expect(text("pt")).toContain("depois de 2 anos sem que ninguém entre nela");
-    const plain = privacyPolicy({ ...full, accounts: { inactivityYears: 1, backupDays: 7, banLedger: false } }, "en")
-      .sections.flatMap(({ paragraphs }) => paragraphs)
-      .join("\n");
-    expect(plain).toContain("after 1 year without anyone signing in");
-    expect(plain).not.toContain("HMAC");
-    const portuguese = privacyPolicy(
-      { ...full, accounts: { inactivityYears: 1, backupDays: 7, banLedger: false } },
-      "pt",
-    )
-      .sections.flatMap(({ paragraphs }) => paragraphs)
-      .join("\n");
-    expect(portuguese).toContain("depois de 1 ano sem que ninguém entre nela");
+  test("says what an account does not keep", () => {
+    const english = text("en");
+    expect(english).toContain(
+      "We do not keep a birthday, a history of what you do, the devices you use or recovery codes.",
+    );
+    expect(english).toContain("deleted once used, or once they expire after 10 minutes");
+    expect(english).not.toContain("two-step verification");
+    expect(english).not.toContain("inactivity");
   });
+
+  test("says how an Email typed to sign in is kept, and how attempts are limited", () => {
+    const english = text("en");
+    expect(english).toContain("An Email you type to sign in or create an Account");
+    expect(english).toContain("one-way codes (HMAC) of IP addresses");
+  });
+
+  test("explains the cookie that keeps the accounts signed in on the browser", () => {
+    const english = text("en");
+    expect(english).toContain("up to five Accounts");
+    expect(english).toContain("for at most 400 days");
+    expect(english).toContain("signing in lasts 90 days");
+    expect(text("pt")).toContain("durante 400 dias, no máximo");
+  });
+
+  test("says what Applications and Penalties keep after an account is deleted", () => {
+    const english = text("en");
+    expect(english).toContain("Sign In with");
+    expect(english).toContain("Penalties are attached to the Identifier and the Emails, not to the Account");
+    expect(english).toContain("preventing abuse");
+    expect(english).toContain("the daily cleanup deletes them when the Penalty ends");
+    const withoutPenalties = text("en", { ...accounts, accounts: { ...accounts.accounts, penalties: false } });
+    expect(withoutPenalties).not.toContain("Penalt");
+    expect(text("pt", { ...accounts, accounts: { ...accounts.accounts, penalties: false } })).not.toContain("Penaliza");
+  });
+
+  test("says how long account data is kept, with no inactivity deletion", () => {
+    const english = text("en");
+    expect(english).toContain("An Account is kept until you delete it.");
+    expect(english).toContain("Deleting it deletes everything in it at once");
+    expect(english).toContain("A daily cleanup deletes");
+    expect(english).toContain("backups, which are kept for 35 days");
+    expect(english).toContain("Download Your Data");
+    expect(english).toContain("Account Settings");
+  });
+
+  test("in Portuguese", () => {
+    const portuguese = text("pt");
+    expect(portuguese).toContain(
+      "Quando cria uma Conta, guardamos o seu Nome, o seu Identificador, os seus Emails, os seus Métodos de Autenticação",
+    );
+    expect(portuguese).toContain("Não guardamos a data de nascimento");
+    expect(portuguese).toContain("até cinco Contas");
+    expect(portuguese).toContain("As Penalizações ficam ligadas ao Identificador e aos Emails, e não à Conta");
+    expect(portuguese).toContain("Uma Conta é guardada até a eliminar.");
+    expect(portuguese).toContain("cópias de segurança, que são guardadas durante 35 dias");
+    expect(portuguese).toContain("Transferir os Seus Dados");
+    expect(portuguese).toContain("Definições da Conta");
+    expect(portuguese).not.toContain("inatividade");
+  });
+
+  test("a day of access and a day of backups are said in the singular", () => {
+    const options = { ...full, accounts: { signInDays: 1, cookieDays: 1, backupDays: 1, penalties: false } };
+    expect(text("en", options)).toContain("for at most 1 day");
+    expect(text("en", options)).toContain("signing in lasts 1 day");
+    expect(text("en", options)).toContain("kept for 1 day");
+    expect(text("pt", options)).toContain("durante 1 dia, no máximo");
+    expect(text("pt", options)).toContain("guardadas durante 1 dia");
+  });
+});
+
+test("says when forms are checked for bots, only then", () => {
+  const english = text(privacyPolicy({ ...full, botCheck: true }, "en"));
+  expect(english).toContain("checks technical signals from your browser");
+  expect(english).toContain("Article 6(1)(f) GDPR");
+  expect(text(privacyPolicy({ ...full, botCheck: true }, "pt"))).toContain("verifica sinais técnicos do seu navegador");
+  expect(text(privacyPolicy(full, "en"))).not.toContain("technical signals");
+});
+
+test("names the safeguards for transfers to the United States, and how to get a copy", () => {
+  const english = text(privacyPolicy(full, "en"));
+  expect(english).toContain("EU–US Data Privacy Framework");
+  expect(english).toContain("standard contractual clauses");
+  expect(english).toContain("ask us for a copy");
+  expect(text(privacyPolicy(full, "pt"))).toContain("pedir-nos uma cópia");
 });
 
 test("every heading is in Title Case, in both languages", () => {

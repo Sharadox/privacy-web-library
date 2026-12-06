@@ -43,16 +43,31 @@ export interface PrivacyOptions {
   consentRecord?: boolean;
   /** True when the site shows Google Maps once the visitor allows it. */
   maps?: boolean;
+  /** True when the forms are checked for bots (for example Vercel BotID) before anything is sent. */
+  botCheck?: boolean;
   /**
-   * An account system: accounts are deleted after `inactivityYears` without a sign-in (after email warnings),
-   * backups kept `backupDays`, and, with `banLedger`, a deleted banned account's emails kept as one-way codes until
-   * the ban ends.
+   * An account system on the Sharadox account model: what an Account holds and what it never keeps, the cookie that
+   * keeps up to five Accounts signed in on a browser (`cookieDays` at most), how long an Access made by signing in
+   * lasts (`signInDays`), how long backups are kept (`backupDays`), and, with `penalties`, the Identifier and Emails
+   * a Penalty keeps after the Account is deleted, until the Penalty ends.
    */
-  accounts?: { inactivityYears: number; backupDays: number; banLedger: boolean };
+  accounts?: AccountSystem;
   /** Everyone who handles the data for the controller. */
   recipients: readonly Recipient[];
   /** Where to complain; Portugal's CNPD by default. */
   authority?: { name: string; url: string };
+}
+
+/** An account system on the Sharadox account model (`@sharadox/account-web-library`). */
+export interface AccountSystem {
+  /** How long an Access made by signing in lasts, in days: 90. */
+  signInDays: number;
+  /** How long the browser keeps the cookie holding the signed-in Accounts, in days at most: 400. */
+  cookieDays: number;
+  /** How long backups of the database are kept, in days: 35. */
+  backupDays: number;
+  /** True when Applications publish Rules whose Penalties hold an Identifier and Emails after an Account is deleted. */
+  penalties: boolean;
 }
 
 /** One part of the policy: a heading, its paragraphs and an optional list. */

@@ -9,6 +9,10 @@ import type {
 const CNPD = { name: "Comissão Nacional de Proteção de Dados (CNPD)", url: "https://www.cnpd.pt" };
 const LANGUAGE_TAGS: Record<PrivacyLocale, string> = { en: "en-US", pt: "pt-PT" };
 
+/** A number of days as people write it: "1 day", "35 days" / "1 dia", "35 dias". */
+const days = (count: number, locale: PrivacyLocale) =>
+  `${count} ${locale === "en" ? (count === 1 ? "day" : "days") : count === 1 ? "dia" : "dias"}`;
+
 /** Joins a list as people write it: "a, b and c" / "a, b e c". */
 const list = (items: readonly string[], locale: PrivacyLocale) =>
   items.length < 2
@@ -24,7 +28,7 @@ const list = (items: readonly string[], locale: PrivacyLocale) =>
  * const policy = privacyPolicy({ controller, updated: "2026-11-12", recipients: [vercel] }, "pt");
  */
 export function privacyPolicy(options: PrivacyOptions, locale: PrivacyLocale): PrivacyPolicy {
-  const { controller, contactForm, remembered = [], consentRecord, maps, recipients, accounts } = options;
+  const { controller, contactForm, remembered = [], consentRecord, maps, recipients, accounts, botCheck } = options;
   const authority = options.authority ?? CNPD;
   const say = (words: Words) => words[locale];
   const en = locale === "en";
@@ -47,17 +51,36 @@ export function privacyPolicy(options: PrivacyOptions, locale: PrivacyLocale): P
         : `Quando nos envia uma mensagem pelo formulário, recebemos o que escreve (${fields}) e o endereço da sua ligação à internet (endereço IP), que usamos apenas para impedir abusos. Usamos a sua mensagem para lhe responder e tratar do que nos pede. O fundamento é a realização de diligências pré-contratuais a seu pedido (artigo 6.º, n.º 1, alínea b) do RGPD).`,
     );
   }
+  if (botCheck) {
+    collected.push(
+      en
+        ? "When you send a form, the company that hosts the site checks technical signals from your browser to tell a person from a bot, before anything is sent. The legal basis is our legitimate interest in keeping the forms free of spam and abuse (Article 6(1)(f) GDPR)."
+        : "Quando envia um formulário, a empresa que aloja o site verifica sinais técnicos do seu navegador para distinguir uma pessoa de um robô, antes de enviar o que quer que seja. O fundamento é o nosso interesse legítimo em proteger os formulários de spam e de abusos (artigo 6.º, n.º 1, alínea f) do RGPD).",
+    );
+  }
   if (accounts) {
     collected.push(
       en
-        ? "When you create an account, we keep its name, its identifier, the emails you add, the picture you choose (if any), the devices it is signed in on (the browser's description, when it signed in and was last seen), a history of what happened to it (sign-ins, changes, codes sent), and, if you turn on two-step verification, its key (encrypted) and recovery codes (as one-way codes). Sign-in codes are kept only as one-way codes and for minutes. We use all this to give you the account and keep it safe. The legal basis is the contract you accept by creating it (Article 6(1)(b) GDPR); protecting accounts from abuse (limits on attempts, based on one-way codes of IP addresses) is our legitimate interest (Article 6(1)(f) GDPR)."
-        : "Quando cria uma conta, guardamos o nome, o identificador, os emails que adicionar, a fotografia que escolher (se escolher), os dispositivos onde tem sessão iniciada (a descrição do navegador, quando entrou e quando foi visto), um histórico do que lhe aconteceu (entradas, alterações, códigos enviados) e, se ligar a verificação em dois passos, a sua chave (cifrada) e os códigos de recuperação (como códigos irreversíveis). Os códigos para entrar só são guardados como códigos irreversíveis, e por minutos. Usamos tudo isto para lhe dar a conta e a manter segura. O fundamento é o contrato que aceita ao criá-la (artigo 6.º, n.º 1, alínea b) do RGPD); proteger as contas de abusos (limites de tentativas, com códigos irreversíveis dos endereços IP) é o nosso interesse legítimo (artigo 6.º, n.º 1, alínea f) do RGPD).",
+        ? "When you create an Account, we keep its Name, its Identifier, its Emails, its Authentication Methods and which methods are Required, the secret of each Authenticator Application (encrypted), its Accesses (each with its creation and expiration dates, and only a one-way code of its token, never the token itself), the Authorization Groups it belongs to, the Applications it defines, its Notifications, until you delete them, the Communications you turned off, and its Avatar, the file exactly as you uploaded it. We use all this to give you the Account and keep it safe. The legal basis is the contract you accept by creating it (Article 6(1)(b) GDPR)."
+        : "Quando cria uma Conta, guardamos o seu Nome, o seu Identificador, os seus Emails, os seus Métodos de Autenticação e quais são Obrigatórios, o segredo de cada Aplicação de Autenticação (cifrado), os seus Acessos (cada um com as datas de criação e de expiração, e apenas um código irreversível do seu token, nunca o próprio token), os Grupos de Autorização a que pertence, as Aplicações que define, as suas Notificações, até as eliminar, as Comunicações que desligou, e o seu Avatar, o ficheiro tal como o enviou. Usamos tudo isto para lhe dar a Conta e a manter segura. O fundamento é o contrato que aceita ao criá-la (artigo 6.º, n.º 1, alínea b) do RGPD).",
+      en
+        ? "We do not keep a birthday, a history of what you do, the devices you use or recovery codes. Authentication Codes are kept only as one-way codes, and deleted once used, or once they expire after 10 minutes (or after five wrong tries)."
+        : "Não guardamos a data de nascimento, um histórico do que faz, os dispositivos que usa nem códigos de recuperação. Os Códigos de Autenticação só são guardados como códigos irreversíveis, e são eliminados assim que usados, ou quando expiram, ao fim de 10 minutos (ou depois de cinco tentativas erradas).",
+      en
+        ? "An Email you type to sign in or create an Account receives an Authentication Code; if no Account is made with it, the daily cleanup deletes it. To protect Accounts from abuse, we limit attempts with one-way codes (HMAC) of IP addresses, deleted once unused for a day. The legal basis is our legitimate interest in keeping Accounts safe (Article 6(1)(f) GDPR)."
+        : "Um Email que escreva para entrar ou criar uma Conta recebe um Código de Autenticação; se não for criada nenhuma Conta com ele, a limpeza diária elimina-o. Para proteger as Contas de abusos, limitamos as tentativas com códigos irreversíveis (HMAC) dos endereços IP, eliminados depois de um dia sem uso. O fundamento é o nosso interesse legítimo em manter as Contas seguras (artigo 6.º, n.º 1, alínea f) do RGPD).",
+      en
+        ? `Each browser keeps up to five Accounts signed in, in a cookie only the site can read: it holds each Account's Access token and which Account is in use, for at most ${days(accounts.cookieDays, locale)} or until you sign out. An Access made by signing in lasts ${days(accounts.signInDays, locale)}; one you create in Account Settings lasts until the date you choose, or until you delete it. This cookie is strictly necessary for the Account you asked for and needs no consent (Lei 41/2004, Article 5).`
+        : `Cada navegador mantém até cinco Contas com sessão iniciada, num cookie que só o site consegue ler: guarda o token do Acesso de cada Conta e qual delas está em uso, durante ${days(accounts.cookieDays, locale)}, no máximo, ou até terminar sessão. Um Acesso criado ao entrar dura ${days(accounts.signInDays, locale)}; um que crie nas Definições da Conta dura até à data que escolher, ou até o eliminar. Este cookie é estritamente necessário para a Conta que pediu e não precisa de consentimento (Lei 41/2004, artigo 5.º).`,
+      en
+        ? `If you use your Account to sign in to an Application someone else defined (Sign In with ${controller.name}), that Application receives a code that identifies your Account and an Access limited to its own Actions, and it answers for what it does with them. Whoever defines an Application sees the Identifiers of the Accounts in its Authorization Groups${accounts.penalties ? " and the Penalty Reviews sent to it" : ""}.`
+        : `Se usar a sua Conta para entrar numa Aplicação definida por outra pessoa (Entrar com ${controller.name}), essa Aplicação recebe um código que identifica a sua Conta e um Acesso limitado às suas próprias Ações, e responde pelo que faz com eles. Quem define uma Aplicação vê os Identificadores das Contas nos seus Grupos de Autorização${accounts.penalties ? " e as Revisões de Penalização que lhe são enviadas" : ""}.`,
     );
-    if (accounts.banLedger)
+    if (accounts.penalties)
       collected.push(
         en
-          ? "To enforce the rules, we keep only a one-way code (HMAC) of the emails of a deleted account that was banned, until its ban ends (for good, for a permanent ban), so it can't come back as a new account. Nobody can read the emails back from these codes. The legal basis is our legitimate interest in keeping the service safe (Article 6(1)(f) GDPR)."
-          : "Para fazer cumprir as regras, guardamos apenas um código irreversível (HMAC) dos emails de uma conta suspensa que foi eliminada, até ao fim da suspensão (para sempre, numa suspensão permanente), para que não possa voltar como conta nova. Ninguém consegue obter os emails a partir destes códigos. O fundamento é o nosso interesse legítimo em manter o serviço seguro (artigo 6.º, n.º 1, alínea f) do RGPD).",
+          ? "Applications publish Rules, and breaking one brings a Penalty, which may be a Ban. Penalties are attached to the Identifier and the Emails, not to the Account, so that deleting the Account doesn't escape them: if you delete your Account while a Penalty lasts, its Identifier and Emails (and the Penalty, with its Penalty Reviews) stay, and the daily cleanup deletes them when the Penalty ends; a permanent Ban keeps them until it is lifted. The legal basis is our legitimate interest in preventing abuse (Article 6(1)(f) GDPR)."
+          : "As Aplicações publicam Regras, e quebrar uma traz uma Penalização, que pode ser uma Suspensão. As Penalizações ficam ligadas ao Identificador e aos Emails, e não à Conta, para que não se possa fugir a elas eliminando a Conta: se eliminar a sua Conta enquanto dura uma Penalização, o Identificador e os Emails (e a Penalização, com as suas Revisões de Penalização) ficam, e a limpeza diária elimina-os quando a Penalização termina; uma Suspensão Permanente guarda-os até ser levantada. O fundamento é o nosso interesse legítimo em prevenir abusos (artigo 6.º, n.º 1, alínea f) do RGPD).",
       );
   }
   collected.push(
@@ -112,8 +135,8 @@ export function privacyPolicy(options: PrivacyOptions, locale: PrivacyLocale): P
       title: en ? "Transfers Outside the European Union" : "Transferências para Fora da União Europeia",
       paragraphs: [
         en
-          ? "Some of these companies are based in, or use servers in, the United States. Those transfers rely on the EU–US Data Privacy Framework or on the European Commission's standard contractual clauses."
-          : "Algumas destas empresas estão sediadas, ou usam servidores, nos Estados Unidos. Essas transferências baseiam-se no Quadro de Privacidade de Dados UE-EUA ou nas cláusulas contratuais-tipo da Comissão Europeia.",
+          ? "Some of these companies are based in, or keep data on servers in, the United States, so your data is transferred there. Each transfer relies on the European Commission's adequacy decision for the EU–US Data Privacy Framework, for the companies certified under it, or otherwise on the European Commission's standard contractual clauses, part of each company's data processing agreement. You can ask us for a copy of these safeguards."
+          : "Algumas destas empresas estão sediadas, ou guardam dados em servidores, nos Estados Unidos, pelo que os seus dados são transferidos para lá. Cada transferência baseia-se na decisão de adequação da Comissão Europeia relativa ao Quadro de Privacidade de Dados UE-EUA, para as empresas certificadas ao abrigo dele, ou, caso contrário, nas cláusulas contratuais-tipo da Comissão Europeia, que fazem parte do acordo de tratamento de dados de cada empresa. Pode pedir-nos uma cópia destas garantias.",
       ],
     },
     {
@@ -129,8 +152,8 @@ export function privacyPolicy(options: PrivacyOptions, locale: PrivacyLocale): P
         ...(accounts
           ? [
               en
-                ? `An account is kept until you delete it, or after ${accounts.inactivityYears} ${accounts.inactivityYears === 1 ? "year" : "years"} without anyone signing in, warning you by email before (6 months, 3 months, 1 month, 1 week and 1 day before). Deleting it removes everything in it at once, except what reaches our backups, which are kept for ${accounts.backupDays} days, encrypted, and then deleted.`
-                : `Uma conta é guardada até a eliminar, ou depois de ${accounts.inactivityYears} ${accounts.inactivityYears === 1 ? "ano" : "anos"} sem que ninguém entre nela, avisando-o por email antes (6 meses, 3 meses, 1 mês, 1 semana e 1 dia antes). Eliminá-la apaga logo tudo o que contém, exceto o que estiver nas cópias de segurança, que são guardadas durante ${accounts.backupDays} dias, cifradas, e depois apagadas.`,
+                ? `An Account is kept until you delete it. Deleting it deletes everything in it at once (the Avatar file first)${accounts.penalties ? ", except what a Penalty holds, as said above" : ""}; an Account that owns Applications deletes them first. A daily cleanup deletes what has no use anymore: expired Authentication Codes and Accesses${accounts.penalties ? ", ended Penalties," : ""} and Identifiers and Emails no Account${accounts.penalties ? " and no Penalty" : ""} holds. Copies in our backups, which are kept for ${days(accounts.backupDays, locale)}, encrypted, are then deleted.`
+                : `Uma Conta é guardada até a eliminar. Eliminá-la apaga logo tudo o que contém (primeiro o ficheiro do Avatar)${accounts.penalties ? ", exceto o que uma Penalização retém, como dito acima" : ""}; uma Conta que seja dona de Aplicações elimina-as primeiro. Uma limpeza diária elimina o que já não tem uso: Códigos de Autenticação e Acessos expirados${accounts.penalties ? ", Penalizações terminadas," : ""} e Identificadores e Emails que nenhuma Conta${accounts.penalties ? " nem nenhuma Penalização" : ""} tem. O que estiver nas cópias de segurança, que são guardadas durante ${days(accounts.backupDays, locale)}, cifradas, é depois apagado.`,
             ]
           : []),
         en
@@ -171,8 +194,8 @@ export function privacyPolicy(options: PrivacyOptions, locale: PrivacyLocale): P
         ...(accounts
           ? [
               en
-                ? "With an account, you can do most of this yourself in its Account settings: correct your name and identifier, download all its data as a file, and delete it."
-                : "Com uma conta, pode fazer quase tudo isto nas Definições da conta: corrigir o nome e o identificador, descarregar todos os dados num ficheiro, e eliminá-la.",
+                ? "With an Account, you can do most of this yourself in Account Settings: correct its Name, Identifier and Emails, delete Accesses and Notifications, turn Communications off, download all its data as a file (Data, Download Your Data), and delete it (Data, Delete Account)."
+                : "Com uma Conta, pode fazer quase tudo isto nas Definições da Conta: corrigir o Nome, o Identificador e os Emails, eliminar Acessos e Notificações, desligar Comunicações, transferir todos os dados num ficheiro (Dados, Transferir os Seus Dados), e eliminá-la (Dados, Eliminar Conta).",
             ]
           : []),
         en

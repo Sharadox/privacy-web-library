@@ -49,7 +49,8 @@ const policy = privacyPolicy(
 - **`controller`:** `name`, `legalName?`, `taxNumber?`, `address`, `email?`, `phone?` (at least one of the two), `website`.
 - **`updated`:** the date the policy last changed.
 - **`contactForm?`:** `{ fields, retentionMonths? = 24 }`.
-- **`accounts?`:** `{ inactivityYears, backupDays, banLedger }`, for an account system: what an account holds and why, how long it is kept (deleted after `inactivityYears` without a sign-in, after warnings; backups `backupDays`), the banned-contact ledger when `banLedger`, and that the account's settings let the person correct, download and delete it.
+- **`botCheck?`:** true when the forms are checked for bots (Vercel BotID) before anything is sent: the browser signals checked, on legitimate interest.
+- **`accounts?`:** `{ signInDays, cookieDays, backupDays, penalties }`, for an account system on the Sharadox account model (`@sharadox/account-web-library`): what an Account holds (Name, Identifier, Emails, Authentication Methods and which are Required, Authenticator Application secrets encrypted, Accesses with only a hash of each token, Authorization Groups, Applications, Notifications, disabled Communications, the Avatar as uploaded) and what it never keeps (birthday, activity, devices, recovery codes); Authentication Codes and rate limits; the cookie that keeps up to five Accounts signed in (`cookieDays` at most; an Access made by signing in lasts `signInDays`); Sign In with an Application; with `penalties`, the Identifier and Emails a Penalty keeps after the Account is deleted, until the daily cleanup removes them when it ends; retention (until deleted, the daily cleanup, backups `backupDays`); and Account Settings for correcting, downloading and deleting.
 - **`remembered?`:** what the site keeps on the device.
 - **`consentRecord?`:** true when a cookie panel records choices.
 - **`maps?`:** true when Google Maps loads with consent.
