@@ -33,3 +33,23 @@ The policy can describe an account system (accounts): what an account holds, how
 ## 0.1.4
 
 Workflows from git-hub-action-library v0.2.2: npm Trusted Publishing only
+
+## 0.1.3
+
+- No side effects declared (#13)
+
+## 0.1.2
+
+- Security policy (#7)
+- Workflows from the shared source (#8)
+- Workflows from the shared source (#9)
+- Latest Sharadox libraries: web-library ^0.8.0 (#11)
+
+## 0.1.1
+
+- GDPR privacy policies in English and Portuguese (0.1.0) (#1)
+- Rights requests by phone when there is no email (0.1.1) (#3)
+
+## 0.1.0
+
+- Start @sharadox/privacy-web-library from the Sharadox library template
