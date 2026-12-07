@@ -153,7 +153,12 @@ describe("an account system", () => {
     );
     expect(english).toContain("the secret of each Authenticator Application (encrypted)");
     expect(english).toContain("which methods are Required");
-    expect(english).toContain("its Accesses (each with its creation and expiration dates, and only a one-way code");
+    expect(english).toContain(
+      "its Accesses (each with its kind: Human when made by signing in, Artificial Intelligence or Application for a key you create for an artificial intelligence agent or a program's code; its creation and expiration dates, and only a one-way code",
+    );
+    expect(text("pt")).toContain(
+      "os seus Acessos (cada um com o seu tipo: Humano quando criado ao entrar, Inteligência Artificial ou Aplicação para uma chave que crie para um agente de inteligência artificial ou o código de um programa; as datas de criação e de expiração, e apenas um código irreversível",
+    );
     expect(english).toContain("the Roles it has in each Application");
     expect(english).not.toContain("Authorization Group");
     expect(text("pt")).not.toContain("Grupo de Autorização");

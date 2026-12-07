@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/privacy-web-library`, newest first.
 
+## 0.7.1
+
+The privacy policy says each Access is kept with its kind: Human when made by signing in, Artificial Intelligence or Application for a key the person creates for an artificial intelligence agent or a program's code (account library 0.19).
+
 ## 0.7.0
 
 Account texts: Roles instead of Authorization Groups, Punishments give Roles only in their own Application, and every record notes when it was created and last changed and which Account did it.
