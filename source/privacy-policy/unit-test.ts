@@ -154,7 +154,17 @@ describe("an account system", () => {
     expect(english).toContain("the secret of each Authenticator Application (encrypted)");
     expect(english).toContain("which methods are Required");
     expect(english).toContain("its Accesses (each with its creation and expiration dates, and only a one-way code");
-    expect(english).toContain("the Authorization Groups it belongs to");
+    expect(english).toContain("the Roles it has in each Application");
+    expect(english).not.toContain("Authorization Group");
+    expect(text("pt")).not.toContain("Grupo de Autorização");
+    expect(text("pt")).not.toContain("Grupos de Autorização");
+    // Every record notes when it was created and last changed, and which Account did it.
+    expect(english).toContain(
+      "Every record we keep also notes when it was created and last changed, and which Account did it",
+    );
+    expect(text("pt")).toContain(
+      "Cada registo que guardamos indica também quando foi criado e alterado pela última vez",
+    );
     expect(english).toContain("the Applications it defines");
     expect(english).toContain("its Communications in each Application, until you delete them");
     expect(english).toContain("the Communications you turned off, in each Application and for each Email");
@@ -215,6 +225,8 @@ describe("an account system", () => {
     expect(english).toContain("the Punishment Reviews sent to it");
     expect(english).toContain("Punishments are attached to the Identifier and the Emails, not to the Account");
     expect(english).toContain("a Ban");
+    expect(english).toContain("which gives the Account Roles in that Application");
+    expect(english).toContain("only in the Application whose Rule it broke");
     expect(english).toContain("preventing abuse");
     expect(english).toContain("the daily cleanup deletes them when the Punishment ends");
     expect(english).not.toContain("Penalt");
