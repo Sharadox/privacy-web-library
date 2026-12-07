@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/privacy-web-library`, newest first.
 
+## 0.7.2
+
+The account system's text calls an Access's kind its type (Human, Artificial Intelligence or Application), chosen when it is created and changeable at any time (account-web-library 0.20).
+
 ## 0.7.1
 
 The privacy policy says each Access is kept with its kind: Human when made by signing in, Artificial Intelligence or Application for a key the person creates for an artificial intelligence agent or a program's code (account library 0.19).
