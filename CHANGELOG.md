@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/privacy-web-library`, newest first.
 
+## 0.7.0
+
+Account texts: Roles instead of Authorization Groups, Punishments give Roles only in their own Application, and every record notes when it was created and last changed and which Account did it.
+
 ## 0.6.0
 
 Account texts for account model 0.9: Communications per Application and per Email, only Authentication Codes required, Application Accounts
