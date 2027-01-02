@@ -1,0 +1,371 @@
+{
+  "name": "@sharadox/privacy-web-library",
+  "description": "GDPR privacy policies for websites, in English and Portuguese, written from what each site really collects.",
+  "homepage": "https://sharadox.com/en/documentation/privacy-web-library",
+  "install": "pnpm add @sharadox/privacy-web-library",
+  "guide": "GDPR (RGPD) privacy policies for websites, in English and Portuguese. Each policy is written from what the site really collects, so it says exactly that and nothing more.\n\nIt covers:\n\n- who is responsible for the data (name, NIPC, address, contacts)\n- what is collected and why, with the legal basis: the contact form, the host's technical records, what is remembered on the device, and Google Maps when allowed\n- who receives the data, and where, including transfers outside the European Union\n- how long it is kept\n- the visitor's rights, how to use them, and where to complain (Portugal's CNPD by default)\n\n## Use\n\n```tsx\nimport { privacyPolicy } from \"@sharadox/privacy-web-library/privacy-policy\";\nimport { PrivacyPolicyView } from \"@sharadox/privacy-web-library/privacy-policy-view\";\n\nconst policy = privacyPolicy(\n  {\n    controller: { name: \"Example\", legalName: \"Example, Lda.\", taxNumber: \"PT500000000\", address: \"Rua A 1, 8000-000 Faro\", email: \"hi@example.com\", website: \"https://example.com\" },\n    updated: \"2026-11-12\",\n    contactForm: { fields: [{ en: \"name\", pt: \"nome\" }, { en: \"email\", pt: \"email\" }] },\n    remembered: [{ en: \"your language\", pt: \"o seu idioma\" }],\n    recipients: [{ name: \"Vercel\", purpose: { en: \"hosts the site\", pt: \"aloja o site\" }, location: { en: \"United States\", pt: \"Estados Unidos\" } }],\n  },\n  \"pt\",\n);\n\n<h1>{policy.title}</h1>\n<PrivacyPolicyView policy={policy} className={styles.policy} />\n```\n\n## API\n\n| Import                  | Export                                                                                                                               |\n| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |\n| `…/privacy-policy`      | `privacyPolicy(options, locale)` → `{ title, updated, sections: [{ title, paragraphs, items? }] }`; types in `…/privacy-policy/type` |\n| `…/privacy-policy-view` | `<PrivacyPolicyView policy className? />`: the date, then each part as `section > h2, p, ul`, unstyled                               |\n\n**Options:**\n\n- **`controller`:** `name`, `legalName?`, `taxNumber?`, `address`, `email?`, `phone?` (at least one of the two), `website`.\n- **`updated`:** the date the policy last changed.\n- **`contactForm?`:** `{ fields, retentionMonths? = 24 }`.\n- **`botCheck?`:** true when the forms are checked for bots (Vercel BotID) before anything is sent: the browser signals checked, on legitimate interest.\n- **`accounts?`:** `{ cookieDays, backupDays, inactivityYears, inactivityWarningMonths, punishments }`, for an account system on the Sharadox account model (`@sharadox/account-web-library` 0.20): what an Account holds (Name, Identifier, Emails, Authentication Methods and which are Required, Authenticator Application secrets encrypted, Accesses with their type (Human, Artificial Intelligence or Application, chosen at creation and changeable) and only a hash of each token, Roles in each Application, Applications, Application Accounts, Communications, the Communications turned off (per Application and per Email), the language its emails are written in, English by default, the day it was last used, the Avatar as uploaded; every record notes when it was created and last changed and which Account did it) and what it never keeps (birthday, a history of activity, devices, recovery codes); the upload checks in the site's own code (type from the content, size, dimensions, full decoding, polyglots and SVGs with scripts refused, no outside scanner); Authentication Codes and rate limits; the cookie that keeps up to five Accounts signed in (`cookieDays` at most), with Accesses that never expire unless \"Delete this Access after 30 days\" is checked at Sign In, each valid in one Application; Sign In with an Application; deletion after `inactivityYears` unused, with email warnings `inactivityWarningMonths` before that can be turned off (Account Settings, the warning's link, the mail app's one-click unsubscribe); with `punishments`, the Identifier and Emails a Punishment (Roles in that Application only, such as a Ban) keeps after the Account is deleted, until the daily cleanup removes them when it ends; retention (until deleted or inactive, the daily cleanup of expired codes and Accesses, ended Punishments, unheld Identifiers and Emails, files with no record and inactive Accounts, encrypted backups kept `backupDays` in a storage place of their own); and Account Settings for correcting, downloading and deleting.\n- **`remembered?`:** what the site keeps on the device.\n- **`consentRecord?`:** true when a cookie panel records choices.\n- **`maps?`:** true when Google Maps loads with consent.\n- **`recipients`:** `[{ name, purpose, location }]`.\n- **`authority?`:** where to complain; the CNPD by default.\n\nThe wording is a careful default, not legal advice. Have a lawyer review it for each business.",
+  "modules": [
+    {
+      "name": "privacy-policy",
+      "summary": "",
+      "exports": [
+        {
+          "name": "privacyPolicy",
+          "kind": "function",
+          "import": "@sharadox/privacy-web-library/privacy-policy",
+          "signatures": ["privacyPolicy(options: PrivacyOptions, locale: PrivacyLocale): PrivacyPolicy"],
+          "summary": "A GDPR (RGPD) privacy policy in English or Portuguese, written from what the site really collects: who is\nresponsible, what is collected and why (with the legal basis), who receives it and where, how long it is kept, the\nvisitor's rights and where to complain (Portugal's CNPD by default). Render it with `PrivacyPolicyView`.",
+          "examples": [
+            "const policy = privacyPolicy({ controller, updated: \"2026-11-12\", recipients: [vercel] }, \"pt\");"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "PrivacyLocale",
+          "kind": "type",
+          "import": "@sharadox/privacy-web-library/privacy-policy/type",
+          "signatures": ["type PrivacyLocale = \"en\" | \"pt\""],
+          "summary": "The languages the policy is written in.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "Words",
+          "kind": "type",
+          "import": "@sharadox/privacy-web-library/privacy-policy/type",
+          "signatures": ["type Words = Readonly<Record<PrivacyLocale, string>>"],
+          "summary": "A text in every language the policy is written in.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "Controller",
+          "kind": "interface",
+          "import": "@sharadox/privacy-web-library/privacy-policy/type",
+          "signatures": ["interface Controller"],
+          "summary": "Who is responsible for the data (the controller).",
+          "examples": [],
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "summary": "The name people know, for example \"Luis Pires Decor\".",
+              "default": ""
+            },
+            {
+              "name": "legalName",
+              "type": "string",
+              "optional": true,
+              "summary": "The registered name, for example \"Luis Pires Decor, Unipessoal, Lda.\"; `name` when left out.",
+              "default": ""
+            },
+            {
+              "name": "taxNumber",
+              "type": "string",
+              "optional": true,
+              "summary": "The company's tax number (NIPC), for example \"PT513385207\".",
+              "default": ""
+            },
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "summary": "The postal address, on one line.",
+              "default": ""
+            },
+            {
+              "name": "email",
+              "type": "string",
+              "optional": true,
+              "summary": "Where rights requests go; at least one of `email` and `phone`.",
+              "default": ""
+            },
+            {
+              "name": "phone",
+              "type": "string",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "website",
+              "type": "string",
+              "optional": false,
+              "summary": "The site's address, for example \"https://luispiresdecor.com\".",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "Recipient",
+          "kind": "interface",
+          "import": "@sharadox/privacy-web-library/privacy-policy/type",
+          "signatures": ["interface Recipient"],
+          "summary": "A company that handles data on the controller's behalf (a processor) or receives it.",
+          "examples": [],
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "purpose",
+              "type": "Words",
+              "optional": false,
+              "summary": "What it does with the data: \"hosts the website\".",
+              "default": ""
+            },
+            {
+              "name": "location",
+              "type": "Words",
+              "optional": false,
+              "summary": "Where: \"European Union\", \"United States\".",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "PrivacyOptions",
+          "kind": "interface",
+          "import": "@sharadox/privacy-web-library/privacy-policy/type",
+          "signatures": ["interface PrivacyOptions"],
+          "summary": "What the site really collects, so the policy says exactly that and no more.",
+          "examples": [],
+          "members": [
+            {
+              "name": "controller",
+              "type": "Controller",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "updated",
+              "type": "string",
+              "optional": false,
+              "summary": "When the policy last changed: \"2026-11-12\".",
+              "default": ""
+            },
+            {
+              "name": "contactForm",
+              "type": "{ fields: readonly Readonly<Record<PrivacyLocale, string>>[]; retentionMonths?: number }",
+              "optional": true,
+              "summary": "A contact or booking form: the fields it asks for, and how long messages are kept (24 months by default).",
+              "default": ""
+            },
+            {
+              "name": "remembered",
+              "type": "readonly Readonly<Record<PrivacyLocale, string>>[]",
+              "optional": true,
+              "summary": "What the site remembers on the visitor's device: \"your language\", \"the style you chose\".",
+              "default": ""
+            },
+            {
+              "name": "consentRecord",
+              "type": "boolean",
+              "optional": true,
+              "summary": "True when a cookie panel records the visitor's choices.",
+              "default": ""
+            },
+            {
+              "name": "maps",
+              "type": "boolean",
+              "optional": true,
+              "summary": "True when the site shows Google Maps once the visitor allows it.",
+              "default": ""
+            },
+            {
+              "name": "botCheck",
+              "type": "boolean",
+              "optional": true,
+              "summary": "True when the forms are checked for bots (for example Vercel BotID) before anything is sent.",
+              "default": ""
+            },
+            {
+              "name": "accounts",
+              "type": "AccountSystem",
+              "optional": true,
+              "summary": "An account system on the Sharadox account model: what an Account holds and what it never keeps, the upload checks,\nthe cookie that keeps up to five Accounts signed in on a browser (`cookieDays` at most), Accesses that don't expire\nunless the person chooses 30 days, the deletion of an Account unused for `inactivityYears` after warnings\n`inactivityWarningMonths` before, how long backups are kept (`backupDays`), and, with `punishments`, the\nIdentifier and Emails a Punishment keeps after the Account is deleted, until the Punishment ends.",
+              "default": ""
+            },
+            {
+              "name": "recipients",
+              "type": "readonly Recipient[]",
+              "optional": false,
+              "summary": "Everyone who handles the data for the controller.",
+              "default": ""
+            },
+            {
+              "name": "authority",
+              "type": "{ name: string; url: string }",
+              "optional": true,
+              "summary": "Where to complain; Portugal's CNPD by default.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "AccountSystem",
+          "kind": "interface",
+          "import": "@sharadox/privacy-web-library/privacy-policy/type",
+          "signatures": ["interface AccountSystem"],
+          "summary": "An account system on the Sharadox account model (`@sharadox/account-web-library` 0.9).",
+          "examples": [],
+          "members": [
+            {
+              "name": "cookieDays",
+              "type": "number",
+              "optional": false,
+              "summary": "How long the browser keeps the cookie holding the signed-in Accounts, in days at most: 400.",
+              "default": ""
+            },
+            {
+              "name": "backupDays",
+              "type": "number",
+              "optional": false,
+              "summary": "How long the database's encrypted backups are kept, in days: 35.",
+              "default": ""
+            },
+            {
+              "name": "inactivityYears",
+              "type": "number",
+              "optional": false,
+              "summary": "How long an Account may go unused before it is deleted, in years: 2.",
+              "default": ""
+            },
+            {
+              "name": "inactivityWarningMonths",
+              "type": "readonly number[]",
+              "optional": false,
+              "summary": "How many months before that deletion a warning is emailed, largest first: [6, 3, 1].",
+              "default": ""
+            },
+            {
+              "name": "punishments",
+              "type": "boolean",
+              "optional": false,
+              "summary": "True when Applications publish Rules whose Punishments (a Ban) hold an Identifier and Emails after an Account is\ndeleted.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "PolicySection",
+          "kind": "interface",
+          "import": "@sharadox/privacy-web-library/privacy-policy/type",
+          "signatures": ["interface PolicySection"],
+          "summary": "One part of the policy: a heading, its paragraphs and an optional list.",
+          "examples": [],
+          "members": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "paragraphs",
+              "type": "readonly string[]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "items",
+              "type": "readonly string[]",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "PrivacyPolicy",
+          "kind": "interface",
+          "import": "@sharadox/privacy-web-library/privacy-policy/type",
+          "signatures": ["interface PrivacyPolicy"],
+          "summary": "The policy in one language, ready to show.",
+          "examples": [],
+          "members": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "updated",
+              "type": "string",
+              "optional": false,
+              "summary": "\"Last updated: November 12, 2026\".",
+              "default": ""
+            },
+            {
+              "name": "sections",
+              "type": "readonly PolicySection[]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "privacy-policy-view",
+      "summary": "",
+      "exports": [
+        {
+          "name": "PrivacyPolicyView",
+          "kind": "component",
+          "import": "@sharadox/privacy-web-library/privacy-policy-view",
+          "signatures": ["PrivacyPolicyView(properties: PrivacyPolicyViewProperties): Element"],
+          "summary": "A privacy policy as plain, semantic HTML: the date it was updated, then a heading, paragraphs and a list for each\npart. The page supplies the main heading (`policy.title`); the site styles everything through `className`.",
+          "examples": ["<h1>{policy.title}</h1>\n<PrivacyPolicyView policy={policy} className={styles.policy} />"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "PrivacyPolicyViewProperties",
+          "kind": "interface",
+          "import": "@sharadox/privacy-web-library/privacy-policy-view/type",
+          "signatures": ["interface PrivacyPolicyViewProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "policy",
+              "type": "PrivacyPolicy",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true,
+              "summary": "The site styles the policy through this class (its `h2`, `p`, `ul` and `time`).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    }
+  ]
+}
